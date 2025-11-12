@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transformasi Geometri</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff2020 0%, #ff9966 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff9966 0%, #ff2020 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ff2020;
+        }
+
+        .point-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .transform-params {
+            background: #ff000014;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff9966 0%, #ff2020 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .result-section h3 {
+            color: #000000;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .result-content {
+            font-size: 18px;
+            line-height: 1.8;
+        }
+
+        .point-display {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #ff2020;
+            font-size: 18px;
+        }
+
+        .point-display strong {
+            color: #333;
+        }
+
+        .result-final {
+            background: #fff5f5;
+            border-left-color: #ff6b6b !important;
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .formula-display {
+            background: #e8f5e9;
+            border-left-color: #4caf50 !important;
+            font-family: 'Courier New', monospace;
+        }
+
+        #refleksiValueInput {
+            margin-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Transformasi Geometri</h1>
+            <p>Translasi • Rotasi • Refleksi • Dilatasi</p>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <h2 style="margin-bottom: 25px; color: #333;">Input Titik & Transformasi</h2>
+                
+                <div class="input-group">
+                    <label>Titik Awal (x, y)</label>
+                    <div class="point-inputs">
+                        <input type="number" id="x1" placeholder="X" value="2">
+                        <input type="number" id="y1" placeholder="Y" value="3">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Jenis Transformasi</label>
+                    <select id="transformType">
+                        <option value="translasi">Translasi</option>
+                        <option value="rotasi">Rotasi</option>
+                        <option value="refleksi">Refleksi</option>
+                        <option value="dilatasi">Dilatasi</option>
+                    </select>
+                </div>
+
+                <div id="paramSection" class="transform-params"></div>
+
+                <button onclick="hitung()">Hitung Transformasi</button>
+            </div>
+
+            <div class="result-section">
+                <h3>Hasil Transformasi</h3>
+                <div id="result" class="result-content">
+                    <p style="color: #999; text-align: center; padding: 20px;">Masukkan titik dan pilih transformasi untuk melihat hasil...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('transformType').addEventListener('change', updateParams);
+
+        function updateParams() {
+            const type = document.getElementById('transformType').value;
+            const paramSection = document.getElementById('paramSection');
+            
+            let html = '';
+            
+            switch(type) {
+                case 'translasi':
+                    html = `
+                        <label>Vektor Translasi (a, b)</label>
+                        <div class="point-inputs">
+                            <input type="number" id="param1" placeholder="a" value="3">
+                            <input type="number" id="param2" placeholder="b" value="2">
+                        </div>
+                    `;
+                    break;
+                case 'rotasi':
+                    html = `
+                        <label>Sudut Rotasi (derajat)</label>
+                        <input type="number" id="param1" placeholder="Sudut (°)" value="90">
+                        <label style="margin-top: 15px;">Titik Pusat Rotasi (Px, Py)</label>
+                        <div class="point-inputs">
+                            <input type="number" id="param2" placeholder="Px" value="0">
+                            <input type="number" id="param3" placeholder="Py" value="0">
+                        </div>
+                    `;
+                    break;
+                case 'refleksi':
+                    html = `
+                        <label>Sumbu Refleksi</label>
+                        <select id="param1" onchange="toggleRefleksiInput()">
+                            <option value="x">Sumbu X (y = k)</option>
+                            <option value="y">Sumbu Y (x = k)</option>
+                            <option value="y=x">Garis y = x</option>
+                            <option value="y=-x">Garis y = -x</option>
+                            <option value="titik0">Titik (0,0)</option>
+                            <option value="titikab">Titik (a,b)</option>
+                        </select>
+                        <div id="refleksiValueInput">
+                            <label>Nilai k</label>
+                            <input type="number" id="param2" placeholder="k" value="0">
+                        </div>
+                    `;
+                    break;
+                case 'dilatasi':
+                    html = `
+                        <label>Faktor Skala (k)</label>
+                        <input type="number" id="param1" placeholder="Faktor Skala" value="2" step="0.1">
+                        <label style="margin-top: 15px;">Titik Pusat Dilatasi (Px, Py)</label>
+                        <div class="point-inputs">
+                            <input type="number" id="param2" placeholder="Px" value="0">
+                            <input type="number" id="param3" placeholder="Py" value="0">
+                        </div>
+                    `;
+                    break;
+            }
+            
+            paramSection.innerHTML = html;
+        }
+
+        function toggleRefleksiInput() {
+            const sumbu = document.getElementById('param1').value;
+            const refleksiInput = document.getElementById('refleksiValueInput');
+            
+            if (sumbu === 'y=x' || sumbu === 'y=-x' || sumbu === 'titik0' || sumbu === 'titikab') {
+                refleksiInput.style.display = 'none';
+            } else {
+                refleksiInput.style.display = 'block';
+            }
+        }
+
+        function hitung() {
+            const x = parseFloat(document.getElementById('x1').value);
+            const y = parseFloat(document.getElementById('y1').value);
+            const type = document.getElementById('transformType').value;
+            
+            let x2, y2, resultText;
+            
+            switch(type) {
+                case 'translasi':
+                    const a = parseFloat(document.getElementById('param1').value);
+                    const b = parseFloat(document.getElementById('param2').value);
+                    x2 = x + a;
+                    y2 = y + b;
+                    resultText = `
+                        <div class="point-display">
+                            <strong>Titik Awal:</strong> A(${x}, ${y})
+                        </div>
+                        <div class="point-display">
+                            <strong>Vektor Translasi:</strong> T(${a}, ${b})
+                        </div>
+                        <div class="point-display formula-display">
+                            <strong>Rumus:</strong><br>
+                            x' = x + a = ${x} + ${a} = ${x2}<br>
+                            y' = y + b = ${y} + ${b} = ${y2}
+                        </div>
+                        <div class="point-display result-final">
+                            <strong>Hasil:</strong> A'(${x2}, ${y2})
+                        </div>
+                    `;
+                    break;
+                    
+                case 'rotasi':
+                    const sudut = parseFloat(document.getElementById('param1').value);
+                    const px = parseFloat(document.getElementById('param2').value);
+                    const py = parseFloat(document.getElementById('param3').value);
+                    const rad = sudut * Math.PI / 180;
+                    
+                    const dx = x - px;
+                    const dy = y - py;
+                    
+                    x2 = px + dx * Math.cos(rad) - dy * Math.sin(rad);
+                    y2 = py + dx * Math.sin(rad) + dy * Math.cos(rad);
+                    
+                    resultText = `
+                        <div class="point-display">
+                            <strong>Titik Awal:</strong> A(${x}, ${y})
+                        </div>
+                        <div class="point-display">
+                            <strong>Sudut Rotasi:</strong> θ = ${sudut}°<br>
+                            <strong>Pusat Rotasi:</strong> P(${px}, ${py})
+                        </div>
+                        <div class="point-display formula-display">
+                            <strong>Perhitungan:</strong><br>
+                            Δx = ${x} - ${px} = ${dx}<br>
+                            Δy = ${y} - ${py} = ${dy}<br><br>
+                            x' = ${x2.toFixed(2)}<br>
+                            y' = ${y2.toFixed(2)}
+                        </div>
+                        <div class="point-display result-final">
+                            <strong>Hasil:</strong> A'(${x2.toFixed(2)}, ${y2.toFixed(2)})
+                        </div>
+                    `;
+                    break;
+                    
+                case 'refleksi':
+                    const sumbu = document.getElementById('param1').value;
+                    const k = parseFloat(document.getElementById('param2')?.value) || 0;
+                    let sumberRefleksi = '';
+                    
+                    switch(sumbu) {
+                        case 'x':
+                            x2 = x;
+                            y2 = 2 * k - y;
+                            sumberRefleksi = `Sumbu horizontal y = ${k}`;
+                            break;
+                        case 'y':
+                            x2 = 2 * k - x;
+                            y2 = y;
+                            sumberRefleksi = `Sumbu vertikal x = ${k}`;
+                            break;
+                        case 'y=x':
+                            x2 = y;
+                            y2 = x;
+                            sumberRefleksi = 'Garis y = x';
+                            break;
+                        case 'y=-x':
+                            x2 = -y;
+                            y2 = -x;
+                            sumberRefleksi = 'Garis y = -x';
+                            break;
+                        case 'titik0':
+                            x2 = -x;
+                            y2 = -y;
+                            sumberRefleksi = 'Titik (0,0)';
+                            break;
+                        case 'titikab':
+                            const aRef = parseFloat(prompt("Masukkan nilai a (koordinat x pusat refleksi):", "2"));
+                            const bRef = parseFloat(prompt("Masukkan nilai b (koordinat y pusat refleksi):", "3"));
+                            x2 = 2 * aRef - x;
+                            y2 = 2 * bRef - y;
+                            sumberRefleksi = `Titik (${aRef}, ${bRef})`;
+                            break;
+                    }
+
+                    resultText = `
+                        <div class="point-display">
+                            <strong>Titik Awal:</strong> A(${x}, ${y})
+                        </div>
+                        <div class="point-display">
+                            <strong>Refleksi terhadap:</strong> ${sumberRefleksi}
+                        </div>
+                        <div class="point-display formula-display">
+                            <strong>Hasil Perhitungan:</strong><br>
+                            A'(${x2}, ${y2})
+                        </div>
+                        <div class="point-display result-final">
+                            <strong>Hasil Akhir:</strong> A'(${x2}, ${y2})
+                        </div>
+                    `;
+                    break;
+                    
+                case 'dilatasi':
+                    const kDil = parseFloat(document.getElementById('param1').value);
+                    const cx = parseFloat(document.getElementById('param2').value);
+                    const cy = parseFloat(document.getElementById('param3').value);
+                    
+                    x2 = cx + kDil * (x - cx);
+                    y2 = cy + kDil * (y - cy);
+                    
+                    resultText = `
+                        <div class="point-display">
+                            <strong>Titik Awal:</strong> A(${x}, ${y})
+                        </div>
+                        <div class="point-display">
+                            <strong>Faktor Skala:</strong> k = ${kDil}<br>
+                            <strong>Pusat Dilatasi:</strong> P(${cx}, ${cy})
+                        </div>
+                        <div class="point-display formula-display">
+                            <strong>Rumus:</strong><br>
+                            x' = Px + k(x - Px) = ${x2}<br>
+                            y' = Py + k(y - Py) = ${y2}
+                        </div>
+                        <div class="point-display result-final">
+                            <strong>Hasil:</strong> A'(${x2}, ${y2})
+                        </div>
+                    `;
+                    break;
+            }
+            
+            document.getElementById('result').innerHTML = resultText;
+        }
+
+        updateParams();
+        hitung();
+    </script>
+</body>
+</html>
